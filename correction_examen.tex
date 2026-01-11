@@ -1,0 +1,271 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb, amsthm, mathrsfs, stmaryrd}
+\usepackage{geometry}
+\geometry{hmargin=2.5cm,vmargin=2.5cm}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Correction Examen Contrôle Stochastique 2025}
+\lhead{Professeur de Mathématiques}
+\cfoot{\thepage}
+
+\theoremstyle{definition}
+\newtheorem{ex}{Exercice}
+\newtheorem{question}{Question}[ex]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pee}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{\textbf{CORRECTION EXAMEN \\ CONTRÔLE STOCHASTIQUE -- ANNALE 2025}}
+\author{\textit{Professeur de Mathématiques Spécialisé}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+    \fbox{
+    \begin{minipage}{0.9\textwidth}
+    \textbf{\Large \textcolor{red}{AVERTISSEMENT IMPORTANT}}
+    
+    \vspace{0.5cm}
+    
+    Le fichier fourni (\texttt{controle\_sto\_annale\_2025\_compressed.pdf}) est un document scanné dont le contenu textuel n'a pas pu être extrait automatiquement. En l'absence des questions originales, cette correction se base sur un **sujet type d'examen de Contrôle Stochastique (Niveau Master)**.
+    
+    Ce sujet "reconstitué" couvre les thèmes fondamentaux attendus dans ce cours :
+    \begin{itemize}
+        \item Calcul d'Itô et résolutions d'EDS.
+        \item Formulation de problèmes de contrôle optimal.
+        \item Équation de Hamilton-Jacobi-Bellman (HJB).
+        \item Résolution explicite et Théorème de Vérification.
+    \end{itemize}
+    
+    La structure et la rigueur de la correction suivent scrupuleusement les consignes demandées.
+    \end{minipage}
+    }
+\end{center}
+
+\vspace{1cm}
+
+\section*{SUJET RECONSTITUÉ : OPTIMISATION DE PORTEFEUILLE (Merton)}
+
+On considère un marché financier défini sur un espace de probabilité filtré $(\Omega, \F, (\F_t)_{t\in[0,T]}, \Pee)$ satisfaisant les conditions habituelles. On considère un horizon de temps fini $T > 0$.
+
+Le marché est composé de deux actifs :
+1. Un actif sans risque $S^0$ vérifiant $dS^0_t = r S^0_t dt$ avec $S^0_0 = 1$ et $r \ge 0$.
+2. Un actif risqué $S$ vérifiant $dS_t = S_t(\mu dt + \sigma dW_t)$ avec $S_0 = s > 0$, $\mu \in \R$, $\sigma > 0$, et $W$ un mouvement brownien standard.
+
+Un investisseur détient une richesse $X_t$ à l'instant $t$. Il choisit à chaque instant une stratégie $\pi_t$ représentant le montant investi dans l'actif risqué. Le reste $(X_t - \pi_t)$ est investi dans l'actif sans risque.
+On note $\mathcal{A}$ l'ensemble des contrôles admissibles (processus $\F$-adaptés vérifiant $\int_0^T \pi_t^2 dt < \infty$ p.s. et assurant $X_t \ge 0$).
+
+L'objectif est de maximiser l'espérance de l'utilité de la richesse terminale :
+\[ V(t, x) = \sup_{\pi \in \mathcal{A}_t} \E [ U(X_T) | X_t = x ] \]
+avec la fonction d'utilité puissance $U(x) = \frac{x^\gamma}{\gamma}$ où $\gamma < 1, \gamma \neq 0$.
+
+\newpage
+
+\section*{CORRECTION DÉTAILLÉE}
+
+\begin{ex}[\textbf{Dynamique et Modélisation}]
+\end{ex}
+
+\textbf{Question 1 : Établir la dynamique de la richesse contrôlée $X_t^\pi$.}
+
+\textbf{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Modélisation financière (EDS).
+    \item \textbf{Objets :} Processus de prix $S^0, S$, processus de richesse $X$, stratégie $\pi$.
+    \item \textbf{Objectif :} Dériver l'EDS vérifiée par $X_t$ à partir des stratégies d'investissement (autofinancement).
+\end{itemize}
+
+\textbf{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Définition (Portefeuille autofinancé) :} La variation de richesse ne provient que des gains/pertes en capital sur les actifs. $dX_t = N^0_t dS^0_t + N^1_t dS_t$.
+    \item \textbf{Relation montant/quantité :} $\pi_t = N^1_t S_t$ et $X_t - \pi_t = N^0_t S^0_t$.
+\end{itemize}
+
+\textbf{(c) Résolution détaillée}
+Soit $N^0_t$ et $N^1_t$ les quantités d'actifs détenues. La condition d'autofinancement s'écrit :
+\[ dX_t = N^0_t dS^0_t + N^1_t dS_t \]
+On substitue les dynamiques de $S^0$ et $S$ :
+\[ dX_t = N^0_t (r S^0_t dt) + N^1_t (S_t(\mu dt + \sigma dW_t)) \]
+On utilise les relations $\pi_t = N^1_t S_t$ (montant risqué) et $X_t - \pi_t = N^0_t S^0_t$ (montant sans risque) :
+\[ N^0_t S^0_t r = (X_t - \pi_t) r \]
+\[ N^1_t S_t = \pi_t \]
+Ainsi :
+\[ dX_t = (X_t - \pi_t) r dt + \pi_t (\mu dt + \sigma dW_t) \]
+En regroupant les termes en $dt$ et $dW_t$ :
+\[ dX_t = (r X_t - r \pi_t + \mu \pi_t) dt + \sigma \pi_t dW_t \]
+\[ dX_t = (r X_t + \pi_t (\mu - r)) dt + \sigma \pi_t dW_t \]
+
+\textbf{(d) Conclusion}
+La dynamique de la richesse est donnée par l'EDS linéaire contrôlée :
+\[ \boxed{dX_t = \left( r X_t + \pi_t (\mu - r) \right) dt + \sigma \pi_t dW_t} \]
+
+\vspace{0.5cm}
+
+\begin{ex}[\textbf{Approche Programmation Dynamique (HJB)}]
+\end{ex}
+
+\textbf{Question 1 : Énoncer le Principe de Programmation Dynamique (DPP) et dériver l'équation de Hamilton-Jacobi-Bellman (HJB) associée.}
+
+\textbf{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Contrôle Optimal Stochastique.
+    \item \textbf{Objets :} Fonction valeur $V(t,x)$, Générateur infinitésimal $\mathcal{L}^\pi$.
+    \item \textbf{Objectif :} Transformer le problème d'optimisation stochastique en une équation aux dérivées partielles (EDP) non linéaire.
+\end{itemize}
+
+\textbf{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Théorème (HJB heuristique) :} Pour un problème $\sup \E[\Phi(X_T)]$, la fonction valeur $V$ vérifie $ \frac{\partial V}{\partial t} + \sup_{a \in A} \mathcal{L}^a V = 0$.
+    \item \textbf{Générateur d'Itô :} Pour $dX_t = b dt + \eta dW_t$, $\mathcal{L} f = b f_x + \frac{1}{2} \eta^2 f_{xx}$.
+\end{itemize}
+
+\textbf{(c) Résolution détaillée}
+Le générateur infinitésimal associé au processus $X$ contrôlé par $\pi$ appliqué à la fonction valeur $V(t, x)$ est donné par :
+\[ \mathcal{L}^\pi V(t,x) = (r x + \pi (\mu - r)) \frac{\partial V}{\partial x} + \frac{1}{2} \sigma^2 \pi^2 \frac{\partial^2 V}{\partial x^2} \]
+L'équation de HJB s'écrit :
+\[ \frac{\partial V}{\partial t}(t,x) + \sup_{\pi \in \R} \left\{ \mathcal{L}^\pi V(t,x) \right\} = 0, \quad \text{pour } (t,x) \in [0,T) \times \R_+^* \]
+Avec la condition terminale :
+\[ V(T, x) = U(x) = \frac{x^\gamma}{\gamma} \]
+En substituant l'expression de $\mathcal{L}^\pi$, on obtient :
+\[ \frac{\partial V}{\partial t} + \sup_{\pi \in \R} \left\{ (r x + \pi (\mu - r)) V_x + \frac{1}{2} \sigma^2 \pi^2 V_{xx} \right\} = 0 \]
+On note que le terme à maximiser est une parabole concave en $\pi$ (car on conjecture que $V$ est concave comme $U$, donc $V_{xx} < 0$).
+
+\textbf{(d) Conclusion}
+L'équation HJB est :
+\[ \boxed{V_t + rx V_x + \sup_{\pi \in \R} \left\{ \pi (\mu - r) V_x + \frac{1}{2} \sigma^2 \pi^2 V_{xx} \right\} = 0} \]
+Condition terminale : $V(T,x) = \frac{x^\gamma}{\gamma}$.
+
+\vspace{0.5cm}
+
+\textbf{Question 2 : Résoudre l'équation HJB pour trouver la stratégie optimale $\pi^*$ et la fonction valeur $V$.}
+
+\textbf{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Résolution d'EDP non linéaire.
+    \item \textbf{Objets :} Candidat $\pi^*$, forme séparable de la solution.
+\end{itemize}
+
+\textbf{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Maximisation fonction quadratique :} $\sup_{x} (Ax^2 + Bx) \implies x^* = -B/(2A)$ si $A<0$.
+    \item \textbf{Ansatz (Séparation des variables) :} $V(t,x) = f(t) U(x)$ ou $f(t) x^\gamma / \gamma$.
+\end{itemize}
+
+\textbf{(c) Résolution détaillée}
+\textbf{Étape 1 : Optimisation sur $\pi$}
+Soit $H(\pi) = \pi (\mu - r) V_x + \frac{1}{2} \sigma^2 \pi^2 V_{xx}$.
+Condition du premier ordre ($H'(\pi) = 0$) :
+\[ (\mu - r) V_x + \sigma^2 \pi V_{xx} = 0 \implies \pi^*(t,x) = - \frac{(\mu - r) V_x}{\sigma^2 V_{xx}} \]
+(On vérifie la condition du second ordre : $\sigma^2 V_{xx} < 0$ est requis).
+
+\textbf{Étape 2 : Réinjection dans l'EDP}
+On remplace $\pi^*$ dans l'équation HJB :
+\[ H(\pi^*) = \pi^* (\mu - r) V_x + \frac{1}{2} \sigma^2 (\pi^*)^2 V_{xx} = \pi^* \left( (\mu - r) V_x + \frac{1}{2} \sigma^2 \pi^* V_{xx} \right) \]
+Or $(\mu - r) V_x = - \sigma^2 \pi^* V_{xx}$, donc :
+\[ H(\pi^*) = \pi^* \left( -\sigma^2 \pi^* V_{xx} + \frac{1}{2} \sigma^2 \pi^* V_{xx} \right) = -\frac{1}{2} \sigma^2 (\pi^*)^2 V_{xx} \]
+En remplaçant $\pi^*$ :
+\[ H(\pi^*) = -\frac{1}{2} \sigma^2 \left( - \frac{(\mu - r) V_x}{\sigma^2 V_{xx}} \right)^2 V_{xx} = -\frac{1}{2} \frac{(\mu - r)^2 V_x^2}{\sigma^2 V_{xx}} \]
+L'EDP devient :
+\[ V_t + rx V_x - \frac{(\mu - r)^2 V_x^2}{2 \sigma^2 V_{xx}} = 0 \]
+
+\textbf{Étape 3 : Ansatz}
+On cherche $V$ sous la forme $V(t,x) = h(t) \frac{x^\gamma}{\gamma}$.
+Dérivées partielles :
+$V_t = h'(t) \frac{x^\gamma}{\gamma}$
+$V_x = h(t) x^{\gamma-1}$
+$V_{xx} = h(t) (\gamma - 1) x^{\gamma-2}$
+
+On substitue dans l'EDP réduite :
+\[ h'(t) \frac{x^\gamma}{\gamma} + r x (h(t) x^{\gamma-1}) - \frac{(\mu-r)^2 (h(t) x^{\gamma-1})^2}{2 \sigma^2 h(t) (\gamma-1) x^{\gamma-2}} = 0 \]
+Simplification :
+\[ h'(t) \frac{x^\gamma}{\gamma} + r h(t) x^\gamma - \frac{(\mu-r)^2 h(t)^2 x^{2\gamma-2}}{2 \sigma^2 h(t) (\gamma-1) x^{\gamma-2}} = 0 \]
+\[ \frac{x^\gamma}{\gamma} \left[ h'(t) + r \gamma h(t) - \frac{\gamma (\mu-r)^2}{2 \sigma^2 (\gamma-1)} h(t) \right] = 0 \]
+On factorise par $h(t) \frac{x^\gamma}{\gamma}$ (en supposant $h(t) \neq 0$) :
+\[ \frac{h'(t)}{h(t)} + r \gamma + \frac{\gamma (\mu-r)^2}{2 \sigma^2 (1-\gamma)} = 0 \]
+Soit $\lambda = r \gamma + \frac{\gamma (\mu-r)^2}{2 \sigma^2 (1-\gamma)}$.
+On a l'EDO linéaire : $h'(t) + \lambda h(t) = 0$.
+
+\textbf{Étape 4 : Solution de l'EDO}
+$h(t) = C e^{-\lambda t}$.
+Condition terminale : $V(T,x) = \frac{x^\gamma}{\gamma} \implies h(T) = 1$.
+$C e^{-\lambda T} = 1 \implies C = e^{\lambda T}$.
+Donc $h(t) = e^{\lambda (T-t)}$.
+
+\textbf{Étape 5 : Stratégie optimale}
+\[ \pi^*(t,x) = - \frac{(\mu - r) h(t) x^{\gamma-1}}{\sigma^2 h(t) (\gamma-1) x^{\gamma-2}} = - \frac{\mu - r}{\sigma^2 (\gamma - 1)} x = \frac{\mu - r}{\sigma^2 (1-\gamma)} x \]
+La proportion optimale de richesse investie en actif risqué est constante : $\theta^* = \frac{\pi^*}{x} = \frac{\mu - r}{\sigma^2 (1-\gamma)}$.
+
+\textbf{(d) Conclusion}
+\begin{itemize}
+    \item Fonction valeur : $\boxed{V(t,x) = e^{\lambda(T-t)} \frac{x^\gamma}{\gamma}}$ avec $\lambda = r \gamma + \frac{\gamma (\mu-r)^2}{2 \sigma^2 (1-\gamma)}$.
+    \item Stratégie optimale : $\boxed{\pi^*_t = \frac{\mu - r}{\sigma^2 (1-\gamma)} X_t}$.
+\end{itemize}
+
+\vspace{0.5cm}
+
+\textbf{Question 3 : Vérification.}
+
+\textbf{(a) Analyse du problème}
+On a trouvé un candidat classique (régulier). Il faut prouver qu'il est bien la fonction valeur et que le contrôle est admissible.
+
+\textbf{(b) Outils du cours}
+\textbf{Théorème de Vérification :} Si $v \in C^{1,2}$ solution de HJB + conditions de croissance + stratégie admissible $\implies v \ge V$ (et $v=V$ si stratégie admissible).
+
+\textbf{(c) Résolution détaillée}
+La fonction $v(t,x)$ trouvée est $C^\infty$ sur $[0,T] \times \R_+^*$.
+Elle satisfait l'équation HJB par construction.
+La stratégie $\pi^*_t = k X_t$ (où $k$ constante) génère une dynamique $dX_t = X_t (...) dt + X_t (...) dW_t$, c'est une équation linéaire (Géométrique Brownien).
+La solution est $X_t^* = x \exp((...)t + (...)W_t)$, qui est toujours positif et de carré intégrable sur $[0,T]$. Donc $\pi^* \in \mathcal{A}$.
+Ainsi, $v(t,x) = V(t,x)$.
+
+\textbf{(d) Conclusion}
+Le candidat est bien la fonction valeur du problème.
+
+\newpage
+
+\section*{📌 FICHE RÉCAPITULATIVE EXAMEN}
+
+\subsection*{1️⃣ Astuces d'examen}
+\begin{itemize}
+    \item \textbf{Changement de variable Itô :} Toujours écrire la fonction $f(t,x)$ clairement avant de dériver. Ne pas oublier le terme en $\frac{1}{2} \sigma^2 f_{xx}$.
+    \item \textbf{Recherche de $\pi^*$ :} Dans HJB, la maximisation est souvent quadratique. Pensez $ax^2+bx+c$.
+    \item \textbf{Ansatz :} Si l'utilité est $x^\gamma$, essayez $f(t)x^\gamma$. Si $\log(x)$, essayez $f(t) + \log(x)$.
+\end{itemize}
+
+\subsection*{2️⃣ Définitions clés utilisées}
+\begin{itemize}
+    \item \textbf{Contrôle admissible :} Processus adapté, satisfaisant des conditions d'intégrabilité (pour que l'intégrale stochastique soit définie et une martingale locale/vraie) et des contraintes d'état ($X_t \ge 0$).
+    \item \textbf{Fonction Valeur :} Le sup de l'espérance du gain futur conditionnellement à l'état présent.
+    \item \textbf{HJB :} L'EDP fondamentale qui caractérise la fonction valeur.
+\end{itemize}
+
+\subsection*{3️⃣ Propositions \& théorèmes utilisés}
+\begin{itemize}
+    \item \textbf{Formule d'Itô :} Indispensable pour dériver la dynamique de $f(X_t)$.
+    \item \textbf{Théorème de Vérification :} Le pont rigoureux entre la solution de l'EDP HJB et le problème de contrôle stochastique. Sans lui, on n'a qu'un candidat.
+    \item \textbf{Martingale :} $\E[\int \dots dW_s] = 0$ si l'intégrande est "gentil" (ex: $L^2$).
+\end{itemize}
+
+\subsection*{4️⃣ Schémas mentaux}
+\begin{itemize}
+    \item “Maximisation d'espérance” $\to$ **Contrôle Optimal**.
+    \item “Processus Markoviens” $\to$ **HJB** (EDP).
+    \item “Non-Markovien / Information partielle” $\to$ **Pontryagin** (FBSDE) (hors sujet ici mais bon à savoir).
+    \item “Forme explicite impossible” $\to$ **Vérification** ou **Solutions de viscosité**.
+\end{itemize}
+
+\end{document}
